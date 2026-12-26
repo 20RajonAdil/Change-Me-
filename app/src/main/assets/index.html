@@ -1,82 +1,32 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-:root{--bg:#eef1f0;--ink:#16302b;--go:#2f6b55;--slip:#c4553b;--line:#d3dbd7;--card:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#10201c;--ink:#e4ece8;--go:#7cc4a4;--slip:#e58a70;--line:#294139;--card:#162822}}
-body{margin:0;padding:32px 24px;background:var(--bg);color:var(--ink);font:16px/1.5 sans-serif;max-width:480px;margin:auto}
-h1{font:400 112px/1 serif;margin:0}h2{font:400 22px serif;margin:36px 0 8px}
-#year{display:grid;grid-template-columns:repeat(21,1fr);gap:5px;margin-top:24px}#year i{aspect-ratio:1;border-radius:50%;background:var(--line)}
-#year .c{background:var(--go)}#year .s{background:var(--slip)}
-label{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}input[type=checkbox]{width:22px;height:22px;accent-color:var(--go)}
-button,textarea,input:not([type=checkbox]),select{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:12px;padding:13px;box-sizing:border-box;width:100%;margin-top:8px}
-.main{background:var(--go);color:var(--bg);border:0}[hidden]{display:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
-.blk{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.blk:last-child{border-bottom:0}
-.blk input{width:20px;height:20px;accent-color:var(--go);margin:0}
-.blk .tm{flex:0 0 66px;font-weight:700;font-size:13px;color:var(--go)}
-.blk .tt{flex:1;font-size:14px}
-.blk.off{opacity:.38}
-.tag{font-size:11px;font-weight:700;opacity:.7;margin-left:6px}
-.hrow{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:4px 0}
-.hrow label{border:0;padding:2px 0;display:flex;flex-direction:column;gap:2px;font-size:13px}
-.hrow input{margin-top:4px}
-.mood{display:flex;gap:6px;margin-top:6px}.mood button{width:auto;margin:0;padding:6px 10px}
-#catch{border:1px solid var(--slip);border-radius:16px;padding:14px 16px;margin:16px 0;background:var(--card)}
-.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;background:var(--line)}
-.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--go)}
-details summary h2{display:inline-block}
-small{color:var(--ink);opacity:.65}
+:root{color-scheme:light;--bg:#e9efec;--card:#fff;--ink:#132a25;--mute:#60736d;--go:#1f6b54;--hero:#123c31;--mint:#a8e6cb;--slip:#b4442c;--line:#dde5e1}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1613;--card:#14241f;--ink:#e6f0ec;--mute:#8fa69e;--go:#6fc7a2;--hero:#17483a;--line:#243a33}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:480px;padding:20px 16px 100px;background:var(--bg);color:var(--ink);font:15px/1.45 sans-serif}[hidden]{display:none!important}
+h2{font:600 20px serif;margin:24px 4px 10px}.hero{background:var(--hero);color:#fff;border-radius:28px;padding:28px 24px}
+#n{font:400 108px/1 serif;margin:0;color:var(--mint)}.bar{height:6px;background:#ffffff26;border-radius:9px;margin-top:18px}.bar i{display:block;height:6px;border-radius:9px;background:var(--mint)}
+.card,#habits,#catch{background:var(--card);border-radius:20px;padding:6px 16px;margin-top:12px}#catch{padding:16px}
+#habits label,.blk{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}#habits label:last-child,.blk:last-child{border:0}
+input[type=checkbox]{flex:none;width:24px;height:24px;accent-color:var(--go)}.tm{width:54px;flex:none;color:var(--mute);font-size:13px}.tt{flex:1}.off{opacity:.4}.tag{font-size:11px;color:var(--mute)}:checked~.tt{color:var(--mute);text-decoration:line-through}
+button,select,textarea,input:not([type=checkbox]){font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;width:100%;margin-top:8px}
+button.main{background:var(--go);border:0;color:var(--card);font-weight:700}#slip{color:var(--slip);background:none}
+#timer{font:22px/1.5 serif;text-align:center;padding:20px 8px}.hrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 0}.hrow label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;justify-content:flex-end}
+.mood{display:flex;gap:6px;padding-bottom:10px}
+#year{display:grid;grid-template-columns:repeat(19,1fr);gap:5px;padding:16px}#year i{aspect-ratio:1;border-radius:50%;background:var(--line)}#year .c{background:var(--go)}#year .s{background:var(--slip)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:8px 12px 14px;background:var(--card);border-top:1px solid var(--line)}nav button{margin:0;border:0;color:var(--mute)}nav button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:700}
+small{display:block;color:var(--mute);padding:10px 0}
 </style>
-<h1 id="n"></h1><div id="sub"></div>
-<div class="bar"><i id="lvbar" style="width:0%"></i></div>
-<div id="year"></div>
-
-<div id="catch" hidden>
-  <b>Missed-day check</b>
-  <div class="small" style="margin:6px 0" id="catchmsg"></div>
-  <button class="main" id="catch-no">No — I stayed accountable, keep the streak</button>
-  <button id="catch-yes">Yes — I slipped (reset clean days)</button>
-</div>
-
-<h2>Today’s timetable</h2>
-<select id="modeSel" aria-label="Day mode">
-  <option value="free">Free day (Sat–Tue / holidays)</option>
-  <option value="college">College day (Wed–Fri, out 07:00–17:00)</option>
-  <option value="exam">Exam day — Marketing Unit 9, Tue 6 Jan</option>
-</select>
-<div class="card" id="blocks"></div>
-
-<h2>Daily habits</h2><div id="habits"></div>
-
-<div class="card">
-  <b>Evening health log (before 23:00)</b>
-  <div class="hrow">
-    <label>Bed time<input type="time" id="h-bed"></label>
-    <label>Wake time<input type="time" id="h-wake"></label>
-    <label>Water (litres)<input type="number" id="h-water" min="0" step="0.1" placeholder="1.5 target"></label>
-    <label>Phone leisure (mins, budget 120)<input type="number" id="h-phone" min="0"></label>
-    <label>Exercise (mins)<input type="number" id="h-ex" min="0"></label>
-    <label>Meditation (mins)<input type="number" id="h-med" min="0"></label>
-  </div>
-  <div style="margin-top:6px">Mood <span class="mood" id="mood"></span></div>
-</div>
-
+<section id="p0"><div class="hero"><h1 id="n"></h1><div id="sub"></div><div class="bar"><i id="lvbar"></i></div></div>
+<div id="catch" hidden><b>Missed-day check</b><div id="catchmsg"></div><button class="main" id="catch-no">No slip, keep my streak</button><button id="catch-yes">I slipped</button></div>
 <button class="main" id="urge">I have an urge</button><div id="timer" hidden></div>
-<button id="slip">I slipped</button><div id="why" hidden>What set it off? Tap one.</div>
-
-<h2>A note to yourself</h2><textarea id="note" rows="3"></textarea><button id="keep">Save note</button>
-
-<details><summary><h2>Key dates & sync</h2></summary>
-  <div class="card">
-    <small>
+<h2>Daily habits</h2><div id="habits"></div>
+<button id="slip">I slipped</button><div id="why" hidden>What set it off? Tap one.</div></section>
+<section id="p1" hidden><h2>Today’s plan</h2><select id="modeSel" aria-label="Day type"><option value="free">Free day</option><option value="college">College day</option><option value="exam">Exam day</option></select><div class="card" id="blocks"></div></section>
+<section id="p2" hidden><h2>Health log</h2><div class="card"><div class="hrow"><label>Bed time<input type="time" id="h-bed" step="any"></label><label>Wake time<input type="time" id="h-wake" step="any"></label><label>Water (litres)<input type="number" id="h-water" step="any"></label><label>Phone (minutes)<input type="number" id="h-phone" step="any"></label><label>Exercise (minutes)<input type="number" id="h-ex" step="any"></label><label>Meditation (minutes)<input type="number" id="h-med" step="any"></label></div>Mood<div class="mood" id="mood"></div></div><h2>A note to yourself</h2><textarea id="note" rows="4"></textarea><button id="keep">Save note</button></section>
+<section id="p3" hidden><h2>Your 2027</h2><div class="card" id="year"></div><h2>Key dates</h2><div class="card"><small>
       Day 1 of the system: <b>Tue 29 Dec 2026</b> · College returns <b>Mon 5 Jan 2027</b> · <b>Marketing Unit 9 exam Tue 6 Jan 2027</b> · Sleep target <b>23:00</b>.
       England &amp; Wales bank holidays 2027: 1 Jan · 26 Mar (Good Friday) · 29 Mar (Easter Monday) · 3 May · 31 May · 30 Aug · 27–28 Dec.
-    </small>
-  </div>
-  <input id="tok" type="password" placeholder="GitHub token for change-me-data"><button id="con">Connect / sync</button>
-  <button id="copy">Copy all data (JSON backup)</button>
-</details>
-<p id="msg" role="status"></p>
-
+    </small></div><h2>Sync</h2><input id="tok" type="password" placeholder="GitHub token for change-me-data"><button id="con">Connect and sync</button><button id="copy">Copy backup</button></section>
+<p id="msg" role="status"></p><nav></nav>
 <script>
 const $=i=>document.getElementById(i),day=(d=new Date)=>d.toLocaleDateString('en-CA'),URL_='https://api.github.com/repos/20RajonAdil/change-me-data/contents/data.json';
 /* ---------- timetable & levels (Atomic Habits) ---------- */
@@ -134,7 +84,7 @@ async function sync(){const t=localStorage.t;if(!t)return;try{
 const h={Authorization:'Bearer '+t},r=await fetch(URL_,{headers:h,cache:'no-store'});let sha;
 if(r.ok){const j=await r.json();sha=j.sha;const R=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));
 const u=(a,b)=>[...new Map([...(a||[]),...(b||[])].map(x=>[x.at,x])).values()];
-D={...R,days:{...R.days,...D.days},slips:u(R.slips,D.slips),notes:u(R.notes,D.notes)}}
+D=dirty||localStorage.dirty?{...R,days:{...R.days,...D.days},slips:u(R.slips,D.slips),notes:u(R.notes,D.notes)}:{...D,...R}}
 else if(r.status!=404)throw r.status;
 if(!sha||dirty||localStorage.dirty){const p=await fetch(URL_,{method:'PUT',headers:h,body:JSON.stringify({message:'sync',sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(D,null,1))))})});if(!p.ok)throw p.status}
 dirty=false;delete localStorage.dirty;localStorage.d=JSON.stringify(D);$('msg').textContent='Synced';draw()}catch(e){$('msg').textContent='Saved on this phone. Sync failed ('+e+').'}}
@@ -176,7 +126,7 @@ function draw(){
  renderMood(o['_mood']||0);
  catchUp();
 }
-function renderMood(m){const el=$('mood');el.innerHTML='';for(let i=1;i<=5;i++){const b=document.createElement('button');b.textContent='★'.repeat(1);b.style.opacity=i<=m?1:.35;
+function renderMood(m){const el=$('mood');el.innerHTML='';for(let i=1;i<=5;i++){const b=document.createElement('button');b.textContent=i;if(i==m)b.className='main';
  b.onclick=()=>{dObj()['_mood']=i;save()};el.append(b)}}
 /* health inputs save on change */
 [['h-bed','_bed'],['h-wake','_wake'],['h-water','_water'],['h-phone','_phone'],['h-ex','_ex'],['h-med','_med']].forEach(([el,key])=>{
@@ -207,4 +157,6 @@ $('keep').onclick=()=>{const v=$('note').value.trim();if(v){D.notes.push({at:Dat
 $('con').onclick=()=>{localStorage.t=$('tok').value.trim();$('tok').value='';go()};
 $('copy').onclick=async()=>{const txt=JSON.stringify(D,null,1);try{await navigator.clipboard.writeText(txt);$('msg').textContent='JSON copied — paste it to Dola as a backup.'}catch(e){$('note').value=txt;$('msg').textContent='JSON placed in the note box.'}};
 document.onvisibilitychange=()=>document.hidden||go();draw();go();
+['Today','Plan','Health','Year'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-current',!i);
+b.onclick=()=>{[...document.querySelectorAll('nav button')].forEach((x,j)=>{x.setAttribute('aria-current',i==j);$('p'+j).hidden=i!=j});scrollTo(0,0)};document.querySelector('nav').append(b)});
 </script>
