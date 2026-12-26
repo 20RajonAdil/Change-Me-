@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--bg:#eef1f0;--ink:#16302b;--go:#2f6b55;--slip:#c4553b;--line:#d3dbd7}
+@media(prefers-color-scheme:dark){:root{--bg:#10201c;--ink:#e4ece8;--go:#7cc4a4;--slip:#e58a70;--line:#294139}}
+body{margin:0;padding:32px 24px;background:var(--bg);color:var(--ink);font:16px/1.5 sans-serif;max-width:480px;margin:auto}
+h1{font:400 112px/1 serif;margin:0}h2{font:400 22px serif;margin:36px 0 8px}
+#year{display:grid;grid-template-columns:repeat(21,1fr);gap:5px;margin-top:24px}#year i{aspect-ratio:1;border-radius:50%;background:var(--line)}
+#year .c{background:var(--go)}#year .s{background:var(--slip)}
+label{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}input[type=checkbox]{width:22px;height:22px;accent-color:var(--go)}
+button,textarea,input:not([type=checkbox]){font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:12px;padding:13px;box-sizing:border-box;width:100%;margin-top:8px}
+.main{background:var(--go);color:var(--bg);border:0}[hidden]{display:none}
+</style>
+<h1 id="n"></h1><div id="sub"></div><div id="year"></div>
+<h2>Today</h2><div id="habits"></div>
+<button class="main" id="urge">I have an urge</button><div id="timer" hidden></div>
+<button id="slip">I slipped</button><div id="why" hidden>What set it off? Tap one.</div>
+<h2>A note to yourself</h2><textarea id="note" rows="3"></textarea><button id="keep">Save note</button>
+<details><summary><h2 style="display:inline-block">Sync</h2></summary><input id="tok" type="password" placeholder="GitHub token for change-me-data"><button id="con">Connect</button></details><p id="msg" role="status"></p>
+<script>
+const $=i=>document.getElementById(i),day=(d=new Date)=>d.toLocaleDateString('en-CA'),URL_='https://api.github.com/repos/20RajonAdil/change-me-data/contents/data.json';
+let D,dirty=false;try{D=JSON.parse(localStorage.d)}catch(e){}
+D=D||{start:day(),habits:['Pray','Study 1 hour','Move my body','Phone outside the bedroom'],days:{},slips:[],notes:[]};
+async function sync(){const t=localStorage.t;if(!t)return;try{
+const h={Authorization:'Bearer '+t},r=await fetch(URL_,{headers:h,cache:'no-store'});let sha;
+if(r.ok){const j=await r.json();sha=j.sha;const R=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));
+if(dirty||localStorage.dirty){const u=(a,b)=>[...new Map([...a,...b].map(x=>[x.at,x])).values()];D={...R,days:{...R.days,...D.days},slips:u(R.slips,D.slips),notes:u(R.notes,D.notes)}}else D=R}
+else if(r.status!=404)throw r.status;
+if(!sha||dirty||localStorage.dirty){const p=await fetch(URL_,{method:'PUT',headers:h,body:JSON.stringify({message:'sync',sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(D,null,1))))})});if(!p.ok)throw p.status}
+dirty=false;delete localStorage.dirty;localStorage.d=JSON.stringify(D);$('msg').textContent='Synced';draw()}catch(e){$('msg').textContent='Saved on this phone. Sync failed ('+e+').'}}
+let q=Promise.resolve();const go=()=>q=q.then(sync);
+function save(){dirty=true;localStorage.dirty=1;localStorage.d=JSON.stringify(D);draw();go()}
+function draw(){const t=day(),last=D.slips.map(s=>s.day).sort().pop(),from=last||D.start,n=Math.max(0,Math.round((new Date(t)-new Date(from))/864e5));
+$('n').textContent=n;$('sub').textContent=(n==1?'clean day':'clean days')+(t<'2027'?'. 2027 starts in '+Math.round((new Date('2027-01-01')-new Date(t))/864e5)+' days.':'');
+$('year').innerHTML='';for(let i=0;i<365;i++){const k=new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10),e=document.createElement('i');
+e.className=D.slips.some(s=>s.day==k)?'s':k>=D.start&&k<=t?'c':'';$('year').append(e)}
+$('habits').innerHTML='';for(const h of D.habits){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!!D.days[t]?.[h];
+c.onchange=()=>{D.days[t]={...D.days[t],[h]:c.checked};save()};l.append(c,h);$('habits').append(l)}}
+let iv;$('urge').onclick=()=>{clearInterval(iv);const end=Date.now()+600000;$('timer').hidden=false;
+iv=setInterval(()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('timer').textContent=s?`Put the phone down and leave the room. ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}. Breathe ${s%10>4?'in':'out'}.`:'You waited ten minutes. Do one small thing next.';if(!s)clearInterval(iv)},1000)};
+for(const w of['Bored','Stressed','Lonely','Late at night']){const b=document.createElement('button');b.textContent=w;b.onclick=()=>{D.slips.push({at:Date.now(),day:day(),why:w});$('why').hidden=true;save();$('msg').textContent='Logged. One slip does not erase your effort. Start again now.'};$('why').append(b)}
+$('slip').onclick=()=>$('why').hidden=!$('why').hidden;
+$('keep').onclick=()=>{const v=$('note').value.trim();if(v){D.notes.push({at:Date.now(),text:v});$('note').value='';save()}};
+$('con').onclick=()=>{localStorage.t=$('tok').value.trim();$('tok').value='';go()};
+document.onvisibilitychange=()=>document.hidden||go();draw();go();
+</script>
