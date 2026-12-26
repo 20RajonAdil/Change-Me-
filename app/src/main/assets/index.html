@@ -1,44 +1,210 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-:root{--bg:#eef1f0;--ink:#16302b;--go:#2f6b55;--slip:#c4553b;--line:#d3dbd7}
-@media(prefers-color-scheme:dark){:root{--bg:#10201c;--ink:#e4ece8;--go:#7cc4a4;--slip:#e58a70;--line:#294139}}
+:root{--bg:#eef1f0;--ink:#16302b;--go:#2f6b55;--slip:#c4553b;--line:#d3dbd7;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10201c;--ink:#e4ece8;--go:#7cc4a4;--slip:#e58a70;--line:#294139;--card:#162822}}
 body{margin:0;padding:32px 24px;background:var(--bg);color:var(--ink);font:16px/1.5 sans-serif;max-width:480px;margin:auto}
 h1{font:400 112px/1 serif;margin:0}h2{font:400 22px serif;margin:36px 0 8px}
 #year{display:grid;grid-template-columns:repeat(21,1fr);gap:5px;margin-top:24px}#year i{aspect-ratio:1;border-radius:50%;background:var(--line)}
 #year .c{background:var(--go)}#year .s{background:var(--slip)}
-label{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}input[type=checkbox]{width:22px;height:22px;accent-color:var(--go)}
-button,textarea,input:not([type=checkbox]){font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:12px;padding:13px;box-sizing:border-box;width:100%;margin-top:8px}
+label{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}input[type=checkbox]{width:22px;height:22px;accent-color:var(--go)}
+button,textarea,input:not([type=checkbox]),select{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:12px;padding:13px;box-sizing:border-box;width:100%;margin-top:8px}
 .main{background:var(--go);color:var(--bg);border:0}[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
+.blk{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.blk:last-child{border-bottom:0}
+.blk input{width:20px;height:20px;accent-color:var(--go);margin:0}
+.blk .tm{flex:0 0 66px;font-weight:700;font-size:13px;color:var(--go)}
+.blk .tt{flex:1;font-size:14px}
+.blk.off{opacity:.38}
+.tag{font-size:11px;font-weight:700;opacity:.7;margin-left:6px}
+.hrow{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:4px 0}
+.hrow label{border:0;padding:2px 0;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.hrow input{margin-top:4px}
+.mood{display:flex;gap:6px;margin-top:6px}.mood button{width:auto;margin:0;padding:6px 10px}
+#catch{border:1px solid var(--slip);border-radius:16px;padding:14px 16px;margin:16px 0;background:var(--card)}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;background:var(--line)}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--go)}
+details summary h2{display:inline-block}
+small{color:var(--ink);opacity:.65}
 </style>
-<h1 id="n"></h1><div id="sub"></div><div id="year"></div>
-<h2>Today</h2><div id="habits"></div>
+<h1 id="n"></h1><div id="sub"></div>
+<div class="bar"><i id="lvbar" style="width:0%"></i></div>
+<div id="year"></div>
+
+<div id="catch" hidden>
+  <b>Missed-day check</b>
+  <div class="small" style="margin:6px 0" id="catchmsg"></div>
+  <button class="main" id="catch-no">No — I stayed accountable, keep the streak</button>
+  <button id="catch-yes">Yes — I slipped (reset clean days)</button>
+</div>
+
+<h2>Today’s timetable</h2>
+<select id="modeSel" aria-label="Day mode">
+  <option value="free">Free day (Sat–Tue / holidays)</option>
+  <option value="college">College day (Wed–Fri, out 07:00–17:00)</option>
+  <option value="exam">Exam day — Marketing Unit 9, Tue 6 Jan</option>
+</select>
+<div class="card" id="blocks"></div>
+
+<h2>Daily habits</h2><div id="habits"></div>
+
+<div class="card">
+  <b>Evening health log (before 23:00)</b>
+  <div class="hrow">
+    <label>Bed time<input type="time" id="h-bed"></label>
+    <label>Wake time<input type="time" id="h-wake"></label>
+    <label>Water (litres)<input type="number" id="h-water" min="0" step="0.1" placeholder="1.5 target"></label>
+    <label>Phone leisure (mins, budget 120)<input type="number" id="h-phone" min="0"></label>
+    <label>Exercise (mins)<input type="number" id="h-ex" min="0"></label>
+    <label>Meditation (mins)<input type="number" id="h-med" min="0"></label>
+  </div>
+  <div style="margin-top:6px">Mood <span class="mood" id="mood"></span></div>
+</div>
+
 <button class="main" id="urge">I have an urge</button><div id="timer" hidden></div>
 <button id="slip">I slipped</button><div id="why" hidden>What set it off? Tap one.</div>
+
 <h2>A note to yourself</h2><textarea id="note" rows="3"></textarea><button id="keep">Save note</button>
-<details><summary><h2 style="display:inline-block">Sync</h2></summary><input id="tok" type="password" placeholder="GitHub token for change-me-data"><button id="con">Connect</button></details><p id="msg" role="status"></p>
+
+<details><summary><h2>Key dates & sync</h2></summary>
+  <div class="card">
+    <small>
+      Day 1 of the system: <b>Tue 29 Dec 2026</b> · College returns <b>Mon 5 Jan 2027</b> · <b>Marketing Unit 9 exam Tue 6 Jan 2027</b> · Sleep target <b>23:00</b>.
+      England &amp; Wales bank holidays 2027: 1 Jan · 26 Mar (Good Friday) · 29 Mar (Easter Monday) · 3 May · 31 May · 30 Aug · 27–28 Dec.
+    </small>
+  </div>
+  <input id="tok" type="password" placeholder="GitHub token for change-me-data"><button id="con">Connect / sync</button>
+  <button id="copy">Copy all data (JSON backup)</button>
+</details>
+<p id="msg" role="status"></p>
+
 <script>
 const $=i=>document.getElementById(i),day=(d=new Date)=>d.toLocaleDateString('en-CA'),URL_='https://api.github.com/repos/20RajonAdil/change-me-data/contents/data.json';
+/* ---------- timetable & levels (Atomic Habits) ---------- */
+const START='2026-12-29';
+const TTB={
+ free:{label:'Free day',blocks:[
+  {id:'f-wake',time:'11:30',t:'Wake anchor: bathroom · water · make bed',lv:1},
+  {id:'f-break',time:'11:45',t:'Real breakfast — do not skip',lv:1},
+  {id:'f-med',time:'12:00',t:'Meditation 2 min',lv:2},
+  {id:'f-ca',time:'12:30',t:'Creation Block A — Channel 1 · 60 min',lv:1},
+  {id:'f-r1',time:'14:00',t:'Revision Block 1 — Marketing Unit 9 → GCSE Maths/English · 25 min',lv:1},
+  {id:'f-cb',time:'15:00',t:'Creation Block B — Channel 2 · 60 min',lv:1},
+  {id:'f-lunch',time:'16:30',t:'Lunch + 10-min walk outside',lv:1},
+  {id:'f-move',time:'16:45',t:'Movement 10 min: stretch / walk',lv:2},
+  {id:'f-ex',time:'17:00',t:'Exercise 20–30 min (gym / walk)',lv:4},
+  {id:'f-cc',time:'17:30',t:'Creation Block C — Channel 3 / AI credit window · 60–90 min',lv:1},
+  {id:'f-r2',time:'18:30',t:'Revision Block 2 · 25 min',lv:3},
+  {id:'f-dinner',time:'20:00',t:'Evening meal',lv:1},
+  {id:'f-batch',time:'21:00',t:'Batch-plan next 2 videos (titles + hooks)',lv:4},
+  {id:'f-skin',time:'21:30',t:'Night skincare · phone charges outside bedroom',lv:1},
+  {id:'f-log',time:'22:15',t:'Daily log: tick blocks + write one line',lv:1},
+  {id:'f-plan',time:'22:45',t:'Plan tomorrow · lights out by 23:00',lv:1}]},
+ college:{label:'College day',blocks:[
+  {id:'c-wake',time:'06:30',t:'Wake: water · breakfast · bag ready',lv:1},
+  {id:'c-attend',time:'Day',t:'Attend every lesson today',lv:1},
+  {id:'c-home',time:'17:30',t:'Home: decompress + meal',lv:1},
+  {id:'c-ca',time:'18:15',t:'Creation Block A · 60 min',lv:1},
+  {id:'c-r',time:'19:15',t:'Revision: Marketing Unit 9 · 25 min',lv:1},
+  {id:'c-cb',time:'20:00',t:'Creation Block B · 45 min (use AI credit window)',lv:1},
+  {id:'c-move',time:'21:00',t:'Movement 10 min + meditation 2 min',lv:2},
+  {id:'c-eat',time:'21:45',t:'Evening meal + hydration',lv:1},
+  {id:'c-log',time:'22:15',t:'Daily log + plan tomorrow',lv:1},
+  {id:'c-bed',time:'22:45',t:'Night skincare · bed by 23:00',lv:1}]},
+ exam:{label:'Exam day',blocks:[
+  {id:'e-wake',time:'06:30',t:'Wake + normal breakfast · no panic cram',lv:1},
+  {id:'e-exam',time:'Morning',t:'Marketing Unit 9 exam — attend, tick it',lv:1},
+  {id:'e-recover',time:'17:30',t:'Recovery meal + short walk',lv:1},
+  {id:'e-review',time:'18:30',t:'Light review: 30 min max, notes only',lv:1},
+  {id:'e-cele',time:'20:00',t:'Celebration meal · mark the win',lv:1},
+  {id:'e-bed',time:'22:30',t:'Log early · bed 23:00',lv:1}]}
+};
+const LV=[{at:1,name:'L1 Foundation'},{at:7,name:'L2 Show up'},{at:14,name:'L3 Strengthen'},{at:21,name:'L4 Build'}];
+const levelOf=n=>n>=21?4:n>=14?3:n>=7?2:1;
+const lvName=n=>LV[levelOf(n)-1].name;
+function autoMode(d){ if(d==='2027-01-06')return 'exam'; const w=new Date(d+'T12:00:00').getDay(); return (w===3||w===4||w===5)?'college':'free'; }
+
 let D,dirty=false;try{D=JSON.parse(localStorage.d)}catch(e){}
 D=D||{start:day(),habits:['Pray','Study 1 hour','Move my body','Phone outside the bedroom'],days:{},slips:[],notes:[]};
+D.habits=D.habits||['Pray','Study 1 hour','Move my body','Phone outside the bedroom'];D.days=D.days||{};D.slips=D.slips||[];D.notes=D.notes||[];
+const dObj=()=>D.days[day()]||(D.days[day()]={});
+function curMode(){ const o=dObj()['_mode']; return o||autoMode(day()); }
+
+/* ---------- sync (unchanged schema: start, habits, days, slips, notes) ---------- */
 async function sync(){const t=localStorage.t;if(!t)return;try{
 const h={Authorization:'Bearer '+t},r=await fetch(URL_,{headers:h,cache:'no-store'});let sha;
 if(r.ok){const j=await r.json();sha=j.sha;const R=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));
-if(dirty||localStorage.dirty){const u=(a,b)=>[...new Map([...a,...b].map(x=>[x.at,x])).values()];D={...R,days:{...R.days,...D.days},slips:u(R.slips,D.slips),notes:u(R.notes,D.notes)}}else D=R}
+const u=(a,b)=>[...new Map([...(a||[]),...(b||[])].map(x=>[x.at,x])).values()];
+D={...R,days:{...R.days,...D.days},slips:u(R.slips,D.slips),notes:u(R.notes,D.notes)}}
 else if(r.status!=404)throw r.status;
 if(!sha||dirty||localStorage.dirty){const p=await fetch(URL_,{method:'PUT',headers:h,body:JSON.stringify({message:'sync',sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(D,null,1))))})});if(!p.ok)throw p.status}
 dirty=false;delete localStorage.dirty;localStorage.d=JSON.stringify(D);$('msg').textContent='Synced';draw()}catch(e){$('msg').textContent='Saved on this phone. Sync failed ('+e+').'}}
 let q=Promise.resolve();const go=()=>q=q.then(sync);
 function save(){dirty=true;localStorage.dirty=1;localStorage.d=JSON.stringify(D);draw();go()}
-function draw(){const t=day(),last=D.slips.map(s=>s.day).sort().pop(),from=last||D.start,n=Math.max(0,Math.round((new Date(t)-new Date(from))/864e5));
-$('n').textContent=n;$('sub').textContent=(n==1?'clean day':'clean days')+(t<'2027'?'. 2027 starts in '+Math.round((new Date('2027-01-01')-new Date(t))/864e5)+' days.':'');
-$('year').innerHTML='';for(let i=0;i<365;i++){const k=new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10),e=document.createElement('i');
-e.className=D.slips.some(s=>s.day==k)?'s':k>=D.start&&k<=t?'c':'';$('year').append(e)}
-$('habits').innerHTML='';for(const h of D.habits){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!!D.days[t]?.[h];
-c.onchange=()=>{D.days[t]={...D.days[t],[h]:c.checked};save()};l.append(c,h);$('habits').append(l)}}
+
+/* ---------- render ---------- */
+function streakCount(){const t=day(),last=D.slips.map(s=>s.day).sort().pop(),from=last||D.start;return Math.max(0,Math.round((new Date(t)-new Date(from))/864e5));}
+function draw(){
+ const n=streakCount(),t=day();
+ $('n').textContent=n;
+ $('sub').textContent=(n==1?'clean day':'clean days')+' · '+lvName(n)+(t<'2027'?' · 2027 starts in '+Math.round((new Date('2027-01-01')-new Date(t))/864e5)+' days.':'');
+ const prev=[0,7,14,21][levelOf(n)-1],next=[7,14,21,1000][levelOf(n)-1];
+ $('lvbar').style.width=(n>=21?100:Math.round((n-prev)/(next-prev)*100))+'%';
+ /* year heatmap 2027 */
+ $('year').innerHTML='';for(let i=0;i<365;i++){const k=new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10),e=document.createElement('i');
+ e.className=D.slips.some(s=>s.day==k)?'s':k>=D.start&&k<=t?'c':'';$('year').append(e)}
+ /* timetable blocks */
+ const mode=curMode();$('modeSel').value=mode;
+ $('blocks').innerHTML='';
+ TTB[mode].blocks.forEach(b=>{
+  const unlocked=b.lv<=levelOf(n);
+  const row=document.createElement('div');row.className='blk'+(unlocked?'':' off');
+  const c=document.createElement('input');c.type='checkbox';c.disabled=!unlocked;
+  c.checked=!!dObj()['b:'+b.id];
+  c.onchange=()=>{const o=dObj(); if(c.checked)o['b:'+b.id]=1;else delete o['b:'+b.id];save()};
+  const tm=document.createElement('span');tm.className='tm';tm.textContent=b.time;
+  const tt=document.createElement('span');tt.className='tt';tt.textContent=b.t;
+  if(!unlocked){const tag=document.createElement('span');tag.className='tag';tag.textContent='L'+b.lv+' locked';tt.append(' ',tag)}
+  row.append(c,tm,tt);$('blocks').append(row);
+ });
+ /* plain habits */
+ $('habits').innerHTML='';for(const h of D.habits){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!!dObj()[h];
+ c.onchange=()=>{const o=dObj(); if(c.checked)o[h]=1;else delete o[h];save()};l.append(c,h);$('habits').append(l)}
+ /* health log prefill */
+ const o=dObj();
+ $('h-bed').value=o['_bed']||'';$('h-wake').value=o['_wake']||'';$('h-water').value=o['_water']??'';
+ $('h-phone').value=o['_phone']??'';$('h-ex').value=o['_ex']??'';$('h-med').value=o['_med']??'';
+ renderMood(o['_mood']||0);
+ catchUp();
+}
+function renderMood(m){const el=$('mood');el.innerHTML='';for(let i=1;i<=5;i++){const b=document.createElement('button');b.textContent='★'.repeat(1);b.style.opacity=i<=m?1:.35;
+ b.onclick=()=>{dObj()['_mood']=i;save()};el.append(b)}}
+/* health inputs save on change */
+[['h-bed','_bed'],['h-wake','_wake'],['h-water','_water'],['h-phone','_phone'],['h-ex','_ex'],['h-med','_med']].forEach(([el,key])=>{
+ $(el).addEventListener('change',()=>{dObj()[key]=$(el).value;save()})});
+$('modeSel').onchange=()=>{dObj()['_mode']=$('modeSel').value;save()};
+
+/* ---------- missed-day catch-up gate ---------- */
+function catchUp(){
+ const keys=Object.keys(D.days).filter(k=>Object.keys(D.days[k]).some(x=>!x.startsWith('_')||x==='_gapKept'));
+ const last=keys.sort().pop();const t=day();
+ if(!last||last>=t||t<START){$('catch').hidden=true;return}
+ const gap=Math.round((new Date(t)-new Date(last))/864e5);
+ if(gap<=1){$('catch').hidden=true;return}
+ $('catch').hidden=false;$('catchmsg').textContent='Last logged activity: '+last+' ('+gap+' day'+(gap>1?'s':'')+' ago). Did you slip during the gap?';
+}
+$('catch-no').onclick=()=>{dObj()['_gapKept']=1;save();$('catch').hidden=true;$('msg').textContent='Kept going. Streak continues.'};
+$('catch-yes').onclick=()=>{$('catch').hidden=true;$('why').hidden=false};
+
+/* ---------- urge timer ---------- */
 let iv;$('urge').onclick=()=>{clearInterval(iv);const end=Date.now()+600000;$('timer').hidden=false;
-iv=setInterval(()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('timer').textContent=s?`Put the phone down and leave the room. ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}. Breathe ${s%10>4?'in':'out'}.`:'You waited ten minutes. Do one small thing next.';if(!s)clearInterval(iv)},1000)};
+ iv=setInterval(()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('timer').textContent=s?`Put the phone down and leave the room. ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}. Breathe ${s%10>4?'in':'out'}.`:'You waited ten minutes. Do one small thing next.';if(!s)clearInterval(iv)},1000)};
+/* ---------- slip ---------- */
 for(const w of['Bored','Stressed','Lonely','Late at night']){const b=document.createElement('button');b.textContent=w;b.onclick=()=>{D.slips.push({at:Date.now(),day:day(),why:w});$('why').hidden=true;save();$('msg').textContent='Logged. One slip does not erase your effort. Start again now.'};$('why').append(b)}
 $('slip').onclick=()=>$('why').hidden=!$('why').hidden;
+/* ---------- note ---------- */
 $('keep').onclick=()=>{const v=$('note').value.trim();if(v){D.notes.push({at:Date.now(),text:v});$('note').value='';save()}};
+/* ---------- sync + backup ---------- */
 $('con').onclick=()=>{localStorage.t=$('tok').value.trim();$('tok').value='';go()};
+$('copy').onclick=async()=>{const txt=JSON.stringify(D,null,1);try{await navigator.clipboard.writeText(txt);$('msg').textContent='JSON copied — paste it to Dola as a backup.'}catch(e){$('note').value=txt;$('msg').textContent='JSON placed in the note box.'}};
 document.onvisibilitychange=()=>document.hidden||go();draw();go();
 </script>
